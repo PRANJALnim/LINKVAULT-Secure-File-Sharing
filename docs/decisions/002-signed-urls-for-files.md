@@ -1,6 +1,6 @@
 # 002. Private files with signed URLs
 
-**Problem.** v1 stored files with public Cloudinary URLs and returned that URL to the viewer. Anyone who opened a link
+**Problem.** The original version stored files with public Cloudinary URLs and returned that URL to the viewer. Anyone who opened a link
 once kept a URL that worked forever, past expiry and past the view limit. (The cleanup job also never deleted the
 files, because it built the wrong storage ID.)
 

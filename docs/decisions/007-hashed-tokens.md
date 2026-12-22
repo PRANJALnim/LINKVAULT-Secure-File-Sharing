@@ -1,6 +1,6 @@
 # 007. Tokens stored as hashes
 
-**Problem.** v1 generated password-reset tokens with `Math.random()` (predictable), stored them in plain text, and
+**Problem.** The original version generated password-reset tokens with `Math.random()` (predictable), stored them in plain text, and
 returned them in the API response, so anyone could reset any account knowing only its email.
 
 **Decision.** Reset tokens and link delete keys are 32 bytes from `crypto.randomBytes`. Only their SHA-256 hash is stored.

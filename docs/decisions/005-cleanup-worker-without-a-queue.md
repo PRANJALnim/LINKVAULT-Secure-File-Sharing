@@ -1,6 +1,6 @@
 # 005. Separate cleanup worker, no job queue
 
-**Problem.** v1 ran cleanup on a timer inside the API. With two replicas it would run twice. It also deleted files one
+**Problem.** The original version ran cleanup on a timer inside the API. With two replicas it would run twice. It also deleted files one
 by one inside the request-serving process, and a failed delete was logged and forgotten.
 
 **Decision.** A separate worker process runs every 60 seconds:

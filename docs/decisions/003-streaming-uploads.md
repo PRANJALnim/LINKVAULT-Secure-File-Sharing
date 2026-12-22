@@ -1,9 +1,9 @@
 # 003. Streaming uploads
 
-**Problem.** v1 used multer's memory storage: each file was held fully in RAM before being sent to Cloudinary.
+**Problem.** The original version used multer's memory storage: each file was held fully in RAM before being sent to Cloudinary.
 Memory use grows with file size × number of concurrent uploads.
 
-**Evidence.** 10 parallel 50 MB uploads: peak memory 697 MB with v1, 109 MB with streaming.
+**Evidence.** 10 parallel 50 MB uploads: peak memory 697 MB before, 109 MB with streaming.
 
 **Decision.** Parse the multipart request with busboy and pipe the file part straight into Cloudinary's upload stream.
 Nginx also passes uploads through as they arrive (`proxy_request_buffering off`). The frontend sends the file as

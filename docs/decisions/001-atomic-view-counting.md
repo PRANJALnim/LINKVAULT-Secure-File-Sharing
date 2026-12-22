@@ -1,9 +1,9 @@
 # 001. Atomic view counting in Postgres
 
-**Problem.** One-time and view-limited links are the product's main promise. v1 read the link, checked the count in
+**Problem.** One-time and view-limited links are the product's main promise. The original version read the link, checked the count in
 JavaScript, then updated it in a separate query. Requests arriving together all read the same old count, so all pass.
 
-**Evidence.** 50 simultaneous opens of a one-time link with the v1 logic: 50 of 50 succeeded, in 5 of 5 runs.
+**Evidence.** 50 simultaneous opens of a one-time link with the original logic: 50 of 50 succeeded, in 5 of 5 runs.
 
 **Decision.** A single conditional statement:
 

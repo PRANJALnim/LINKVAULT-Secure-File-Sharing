@@ -9,10 +9,10 @@ They show the direction and size of each change. Re-run them on your own setup b
 
 | | Successful opens per run |
 |---|---|
-| v1 query logic (SELECT, then two separate UPDATEs) | 50, 50, 50, 50, 50 |
-| v2 (single conditional UPDATE) | 1 every time |
+| Before: SELECT, then two separate UPDATEs | 50, 50, 50, 50, 50 |
+| After: single conditional UPDATE | 1 every time |
 
-v2 is checked on every CI run by `tests/links.test.js` ("50 simultaneous opens of a one-time link: exactly one succeeds"),
+The fix is checked on every CI run by `tests/links.test.js` ("50 simultaneous opens of a one-time link: exactly one succeeds"),
 plus a variant with a 3-view link and 30 requests (exactly 3 succeed).
 
 It was also run through Nginx with two API replicas: requests split 25 / 25 between them, and exactly 1 succeeded.
@@ -24,10 +24,10 @@ Cloudinary. Peak resident memory (RSS) of the server process, sampled every 20 m
 
 | | Idle | Peak |
 |---|---|---|
-| v1 (multer memory storage: whole file in RAM, then upload) | 58 MB | 697 MB |
-| v2 (busboy: stream to storage as bytes arrive) | 58 MB | 109 MB |
+| Before: multer memory storage (whole file in RAM, then upload) | 58 MB | 697 MB |
+| After: busboy (stream to storage as bytes arrive) | 58 MB | 109 MB |
 
-With v1, memory grows with *file size × concurrent uploads*. With v2 it stays roughly flat.
+Before, memory grew with *file size × concurrent uploads*. Now it stays roughly flat.
 
 ## 3. Shared rate limit across replicas
 
