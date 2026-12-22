@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@theme {
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #050505;
+  color: #e5e5e5;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  /* Subtle noise or gradient for depth */
+  background-image: radial-gradient(circle at 50% 0%, rgba(20, 20, 20, 1) 0%, #050505 60%);
+}
+
+/* Minimalist Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* --- Typography & Layout --- */
+
+h1,
+h2,
+h3,
+.brand-text {
+  letter-spacing: -0.03em;
+}
+
+/* --- Components --- */
+
+/* Navigation Button (Minimal) */
+.nav-btn {
+  @apply px-4 py-2 text-sm font-medium text-gray-400 transition-colors duration-200;
+}
+
+.nav-btn:hover {
+  @apply text-white;
+}
+
+.nav-btn.active {
+  @apply text-white;
+}
+
+/* Primary Action Button (Neon) */
+.btn-primary {
+  background: #fff;
+  color: #000;
+  border: 1px solid #fff;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #10b981;
+  /* Emerald Neon */
+  border-color: #10b981;
+  color: #000;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  @apply opacity-50 cursor-not-allowed;
+}
+
+/* Secondary / Ghost Button */
+.btn-secondary {
+  background: transparent;
+  color: #888;
+  border: 1px solid #333;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  border-color: #666;
+  color: #fff;
+}
+
+/* Inputs (Invisible/Underline) */
+.input-minimal {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #333;
+  color: #fff;
+  border-radius: 0;
+  padding: 1rem 0;
+  font-family: var(--font-mono);
+  transition: border-color 0.2s ease;
+}
+
+.input-minimal::placeholder {
+  color: #444;
+}
+
+.input-minimal:focus {
+  outline: none;
+  border-color: #10b981;
+  /* Neon focus */
+  background: linear-gradient(to bottom, transparent 95%, rgba(16, 185, 129, 0.05) 100%);
+}
+
+/* Form Groups */
+.form-group-label {
+  @apply block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2;
+}
+
+/* Toggles (Text vs File) */
+.toggle-minimal {
+  @apply px-6 py-3 text-sm font-mono border border-transparent transition-all duration-200;
+}
+
+.toggle-minimal.active {
+  border-bottom: 2px solid #10b981;
+  color: #10b981;
+}
+
+.toggle-minimal:not(.active) {
+  color: #666;
+  border-bottom: 2px solid #222;
+}
+
+.toggle-minimal:not(.active):hover {
+  color: #999;
+  border-color: #444;
+}
+
+/* Expiry Pills */
+.pill-minimal {
+  background: #111;
+  border: 1px solid #222;
+  color: #666;
+  transition: all 0.2s ease;
+}
+
+.pill-minimal:hover {
+  background: #1a1a1a;
+  border-color: #333;
+  color: #888;
+}
+
+.pill-minimal.active {
+  background: #10b981;
+  border-color: #10b981;
+  color: #000;
+  font-weight: 600;
+}
+
+/* Toggle Switch (Custom Minimal) */
+.toggle-switch-track {
+  background: #222;
+  transition: background 0.2s;
+}
+
+.toggle-switch-track.active {
+  background: #10b981;
+}
+
+.toggle-switch-thumb {
+  background: #000;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Dropdown */
+.dropdown-minimal {
+  background: #050505;
+  border: 1px solid #333;
+  color: #fff;
+  appearance: none;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+}
+
+.dropdown-minimal:focus {
+  border-color: #10b981;
+  outline: none;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeIn 0.4s ease-out forwards;
+}

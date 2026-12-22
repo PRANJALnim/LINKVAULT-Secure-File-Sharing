@@ -1,0 +1,25 @@
+groups:
+  - name: linkvault
+    rules:
+      - alert: HighErrorRate
+        expr: sum(rate(linkvault_http_request_duration_seconds_count{status=~"5.."}[5m])) / sum(rate(linkvault_http_request_duration_seconds_count[5m])) > 0.05
+        for: 5m
+        annotations:
+          summary: More than 5% of API requests are failing
+
+      - alert: SlowRequests
+        expr: histogram_quantile(0.95, sum by (le) (rate(linkvault_http_request_duration_seconds_bucket{route!="/api/upload"}[5m]))) > 0.5
+        for: 10m
+        annotations:
+          summary: p95 latency (excluding uploads) is above 500 ms
+
+      - alert: CleanupWorkerStalled
+        expr: time() - linkvault_worker_last_success_timestamp_seconds > 600
+        for: 5m
+        annotations:
+          summary: The cleanup worker has not finished a run in 10 minutes; expired files are not being deleted
+
+      - alert: FileDeletesStuck
+        expr: linkvault_worker_file_deletes_stuck > 0
+        annotations:
+          summary: Some files failed every delete retry and are still in storage

@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  # Each API replica is scraped directly (not through Nginx), so every replica
+  # is measured, and /metrics is never exposed to the internet.
+  - job_name: api
+    static_configs:
+      - targets: ["api1:3000", "api2:3000"]
+  - job_name: worker
+    static_configs:
+      - targets: ["worker:9101"]

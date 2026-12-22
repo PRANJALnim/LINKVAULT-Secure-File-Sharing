@@ -1,0 +1,131 @@
+# Runs the whole system:  docker compose up -d --build
+# With monitoring:        docker compose --profile monitoring up -d --build
+#
+#   web (Nginx) -> api1, api2 -> postgres, redis, Cloudinary
+#   worker      -> postgres, Cloudinary
+#   migrate     runs once before the API starts
+
+x-backend: &backend
+  build: ./backend
+  image: ${BACKEND_IMAGE:-linkvault-backend}:${IMAGE_TAG:-latest}
+  restart: unless-stopped
+  environment: &backend-env
+    NODE_ENV: production
+    PORT: "3000"
+    DATABASE_URL: postgres://linkvault:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/linkvault
+    REDIS_URL: redis://redis:6379
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+    TRUST_PROXY: "1"
+    STORAGE_DRIVER: cloudinary
+    CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+    CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+    CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    MAIL_FROM: ${MAIL_FROM:-LinkVault <no-reply@example.com>}
+    RATE_LIMIT_AUTH_PER_15MIN: ${RATE_LIMIT_AUTH_PER_15MIN:-20}
+    RATE_LIMIT_UPLOADS_PER_HOUR: ${RATE_LIMIT_UPLOADS_PER_HOUR:-60}
+    RATE_LIMIT_OPENS_PER_MINUTE: ${RATE_LIMIT_OPENS_PER_MINUTE:-30}
+  # Give in-flight requests time to finish during a deploy (graceful shutdown).
+  stop_grace_period: 20s
+
+x-api-deps: &api-deps
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: linkvault
+      POSTGRES_USER: linkvault
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linkvault -d linkvault"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Only holds rate-limit counters, which are fine to lose, so no persistence.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Applies database migrations once, then exits. The API waits for it to succeed.
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["node", "src/migrate.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api1:
+    <<: [*backend, *api-deps]
+  api2:
+    <<: [*backend, *api-deps]
+
+  worker:
+    <<: *backend
+    command: ["node", "src/worker.js"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:9101/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: ./frontend
+    image: ${FRONTEND_IMAGE:-linkvault-frontend}:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      api1:
+        condition: service_healthy
+      api2:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  pgdata:
